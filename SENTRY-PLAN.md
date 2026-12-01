@@ -30,7 +30,7 @@ Core engine (src/core/) is DOM-free and framework-free; wrap it as a plugin by i
 - [x] 2. Write src/core/seed.ts (daily seed from date + hash parsing) and test it
 - [x] 3. Write src/core/ray.ts (beam state, prism bend rules, refraction/reflection/lens/splitter) and test it
 - [x] 4. Write src/core/level.ts (seeded level gen with prisms, currents, walls, goal) and test determinism
-- [ ] 5. Write src/core/score.ts (distance + prisms + streak + current bonus) and test it
+- [x] 5. Write src/core/score.ts (distance + prisms + streak + current bonus) and test it
 - [ ] 6. Add current-zone physics to ray.ts and extend tests
 - [ ] 7. Build src/render/renderer.ts (Canvas 2D: beam trail, water shimmer, prisms, HUD)
 - [ ] 8. Build src/main.ts (game loop, keyboard/touch input, pause/restart overlays, URL hash sync)
