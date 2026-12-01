@@ -37,4 +37,4 @@ Core engine (src/core/) is DOM-free and framework-free; wrap it as a plugin by i
 - [x] 9. Wire daily seed into the URL hash and add a shareable-run test
 - [x] 10. Add fail states (wall/dead-end/current escape) and goal-clear level progression
 - [x] 11. Run full test suite and production build; fix any failures
-- [ ] 12. Write README with how to run, how to play, and how to wrap the core as a plugin
+- [x] 12. Write README with how to run, how to play, and how to wrap the core as a plugin
