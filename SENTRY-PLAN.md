@@ -26,7 +26,7 @@ TypeScript + Vite + Vitest, Canvas 2D renderer, no paid services
 Core engine (src/core/) is DOM-free and framework-free; wrap it as a plugin by importing the ray/level/score/seed modules into any host (e.g. a game engine or web app) and driving it with the host's own renderer and input.
 
 ## Steps
-- [ ] 1. npm init and install Vite, TypeScript, Vitest; add npm scripts for dev/build/test
+- [x] 1. npm init and install Vite, TypeScript, Vitest; add npm scripts for dev/build/test
 - [ ] 2. Write src/core/seed.ts (daily seed from date + hash parsing) and test it
 - [ ] 3. Write src/core/ray.ts (beam state, prism bend rules, refraction/reflection/lens/splitter) and test it
 - [ ] 4. Write src/core/level.ts (seeded level gen with prisms, currents, walls, goal) and test determinism
