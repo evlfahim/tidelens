@@ -13,6 +13,7 @@ export interface RenderState {
   cameraX: number;   // world x at left edge of viewport
   status?: 'playing' | 'won' | 'lost' | 'paused';
   message?: string;
+  levelIndex?: number;
 }
 
 const PRISM_COLORS: Record<Prism['kind'], string> = {
@@ -247,7 +248,7 @@ export class Renderer {
     ctx.save();
     ctx.fillStyle = 'rgba(4, 20, 32, 0.72)';
     ctx.beginPath();
-    ctx.roundRect(10, 10, Math.min(w - 20, 430), 64, 10);
+    ctx.roundRect(10, 10, Math.min(w - 20, 430), 78, 10);
     ctx.fill();
     ctx.strokeStyle = 'rgba(127, 227, 255, 0.35)';
     ctx.lineWidth = 1;
@@ -257,6 +258,9 @@ export class Renderer {
     ctx.font = 'bold 20px system-ui, sans-serif';
     ctx.textBaseline = 'top';
     ctx.fillText(`Score ${totalScore(s)}`, 24, 20);
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.fillStyle = '#ffd166';
+    ctx.fillText(state.levelIndex !== undefined ? `Level ${state.levelIndex + 1}` : '', 24, 58);
     ctx.font = '12px system-ui, sans-serif';
     ctx.fillStyle = '#9fd8ea';
     ctx.fillText(`dist ${Math.floor(s.distance)}px`, 24, 44);
@@ -280,7 +284,15 @@ export class Renderer {
     ctx.fillText(title, w / 2, h / 2 - 30);
     ctx.font = '18px system-ui, sans-serif';
     ctx.fillStyle = '#9fd8ea';
-    ctx.fillText(state.message ?? (state.status === 'paused' ? 'Press P or Esc to resume' : 'Press R to restart'), w / 2, h / 2 + 14);
+    const hint = state.status === 'paused' ? 'Press P or Esc to resume'
+      : state.status === 'won' ? 'Press Enter for next level, R to restart'
+      : 'Press R to restart';
+    ctx.fillText(state.message ?? hint, w / 2, h / 2 + 14);
+    if (state.status === 'won') {
+      ctx.font = '16px system-ui, sans-serif';
+      ctx.fillStyle = '#9fd8ea';
+      ctx.fillText(hint, w / 2, h / 2 + 42);
+    }
     ctx.restore();
   }
 }

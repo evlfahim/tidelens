@@ -1,7 +1,8 @@
 // TideLens entry point: game loop, input, pause/restart, URL hash sync.
 
 import { dailySeed, parseHash, formatHash, runFromHash } from './core/seed';
-import { generateLevel, inGoal, inWall, type Level } from './core/level';
+import { generateLevel, type Level } from './core/level';
+import { checkBeam, FAIL_MESSAGES, levelSeed } from './core/fail';
 import { makeBeam, stepBeam, type Beam, type Vec2 } from './core/ray';
 import { createScore, addDistance, addPrism, addCurrentTime, type ScoreState } from './core/score';
 import { Renderer } from './render/renderer';
@@ -18,6 +19,7 @@ interface GameState {
   cameraX: number;
   seed: number;
   date?: string;
+  levelIndex: number;
   lastTs: number;
   targetDir: Vec2 | null;
 }
@@ -37,8 +39,8 @@ function syncHash(seed: number, date?: string): void {
   }
 }
 
-function makeGame(seed: number, date?: string): GameState {
-  const level = generateLevel(seed);
+function makeGame(seed: number, date?: string, levelIndex = 0): GameState {
+  const level = generateLevel(levelSeed(seed, levelIndex));
   const beam = makeBeam(1, level.spawn, { x: 1, y: 0 }, level.speed);
   return {
     level,
@@ -50,13 +52,14 @@ function makeGame(seed: number, date?: string): GameState {
     cameraX: 0,
     seed,
     date,
+    levelIndex,
     lastTs: 0,
     targetDir: null,
   };
 }
 
 const initial = seedFromHash();
-let game = makeGame(initial.seed, initial.date);
+let game = makeGame(initial.seed, initial.date, 0);
 syncHash(game.seed, game.date);
 
 // React to shared-link navigation (e.g. pasting a new #seed=... hash).
@@ -69,7 +72,11 @@ window.addEventListener('hashchange', () => {
 });
 
 function restart(): void {
-  game = makeGame(game.seed, game.date);
+  game = makeGame(game.seed, game.date, game.levelIndex);
+}
+
+function nextLevel(): void {
+  game = makeGame(game.seed, game.date, game.levelIndex + 1);
 }
 
 function togglePause(): void {
@@ -104,6 +111,7 @@ function currentDirFromKeys(): Vec2 | null {
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); e.preventDefault(); return; }
   if (e.code === 'KeyR') { restart(); e.preventDefault(); return; }
+  if (e.code === 'Enter' && game.status === 'won') { nextLevel(); e.preventDefault(); return; }
   if (e.code === 'Space') { togglePause(); e.preventDefault(); return; }
   const dir = KEY_DIRS[e.code];
   if (dir) {
@@ -173,16 +181,14 @@ function update(dt: number): void {
     if (current) addCurrentTime(game.score, dt);
     if (event) addPrism(game.score);
     for (const nb of beams) {
+      const check = checkBeam(nb.pos, game.level);
       let alive = true;
-      for (const w of game.level.walls) {
-        if (inWall(nb.pos, w)) { alive = false; game.message = 'Beam hit a wall'; break; }
-      }
-      if (alive && (nb.pos.x < 0 || nb.pos.x > game.level.width || nb.pos.y < 0 || nb.pos.y > game.level.height)) {
-        alive = false; game.message = 'Beam escaped the current bounds';
-      }
-      if (alive && inGoal(nb.pos, game.level.goal)) {
+      if (check.status === 'won') {
         game.status = 'won';
-        game.message = 'Goal reached!';
+        game.message = FAIL_MESSAGES.goal;
+      } else if (check.status === 'lost') {
+        alive = false;
+        game.message = FAIL_MESSAGES[check.reason!];
       }
       nextBeams.push({ ...nb, alive });
     }
@@ -220,6 +226,7 @@ function frame(ts: number): void {
     cameraX: game.cameraX,
     status: game.status,
     message: game.message,
+    levelIndex: game.levelIndex,
   });
 
   requestAnimationFrame(frame);
