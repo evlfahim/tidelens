@@ -191,11 +191,17 @@ function update(dt: number): void {
       const check = checkBeam(nb.pos, game.level);
       let alive = true;
       if (check.status === 'won') {
-        game.status = 'won';
-        game.message = FAIL_MESSAGES.goal;
+        if (game.status !== 'lost') {
+          game.status = 'won';
+          game.message = FAIL_MESSAGES.goal;
+        }
       } else if (check.status === 'lost') {
         alive = false;
-        game.message = FAIL_MESSAGES[check.reason!];
+        // Surface the fail immediately even if a split beam survives.
+        if (game.status !== 'won') {
+          game.status = 'lost';
+          game.message = FAIL_MESSAGES[check.reason!];
+        }
       }
       nextBeams.push({ ...nb, alive });
     }

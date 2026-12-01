@@ -39,6 +39,6 @@ Core engine (src/core/) is DOM-free and framework-free; wrap it as a plugin by i
 - [x] 11. Run full test suite and production build; fix any failures
 - [x] 12. Write README with how to run, how to play, and how to wrap the core as a plugin
 - [x] 13. Fix per-beam distance/current double-counting in main.ts and the README plugin example (account for the beams array and per-beam accounting)
-- [ ] 14. Surface fail state when any beam dies (or when all beams die) so single-beam loss with a surviving split beam shows the message
+- [x] 14. Surface fail state when any beam dies (or when all beams die) so single-beam loss with a surviving split beam shows the message
 - [ ] 15. Replace the trivial smoke test with a real end-to-end core-loop test (generateLevel -> stepBeam -> checkBeam -> score) across multiple seeds
 - [ ] 16. Add a headless/canvas smoke check or screenshot test to verify the renderer actually paints
