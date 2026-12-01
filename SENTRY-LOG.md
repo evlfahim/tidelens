@@ -1,2 +1,3 @@
 - 2026-12-02 03:30 Step 1 done: npm init done; installed vite 8.4.0, typescript 7.0.2, vitest 5.1.2; added dev/build/test/test:watch scripts; added tsconfig.json, vite.config.ts, index.html, placeholder src/main.ts; verified npm test (1 smoke test passes) and npm run build (tsc + vite build succeed).
 - 2026-12-02 03:40 Step 2 done: src/core/seed.ts (formatDate, hashString FNV-1a, dailySeed, parseHash, formatHash, mulberry32 PRNG) + tests/seed.test.ts (7 tests). npm test passes (8/8).
+- 2026-12-02 03:30 Step 2 done: Step 2 done: src/core/seed.ts with daily seed from date (FNV-1a hash), URL hash parse/format, mulberry32 PRNG; 7 unit tests pass (8/8 total).
