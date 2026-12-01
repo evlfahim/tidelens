@@ -10,7 +10,7 @@ Requires Node.js (v20+) and npm.
 npm install
 npm run dev      # start the dev server (Vite)
 npm run build    # type-check + production build into dist/
-npm test         # run the Vitest suite
+npm test         # run the Vitest suite (includes a headless canvas renderer smoke test)
 ```
 
 Open the printed local URL (usually http://localhost:5173).

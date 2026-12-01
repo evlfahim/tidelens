@@ -40,8 +40,10 @@ export class Renderer {
     const h = window.innerHeight;
     this.canvas.width = Math.floor(w * dpr);
     this.canvas.height = Math.floor(h * dpr);
-    this.canvas.style.width = `${w}px`;
-    this.canvas.style.height = `${h}px`;
+    if (this.canvas.style) {
+      this.canvas.style.width = `${w}px`;
+      this.canvas.style.height = `${h}px`;
+    }
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
