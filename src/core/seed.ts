@@ -64,3 +64,17 @@ export function mulberry32(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** Build the shareable URL hash for today's daily run. */
+export function dailyHash(now: Date = new Date()): string {
+  const d = dailySeed(now);
+  return formatHash(d.seed, d.date);
+}
+
+/** Resolve a shareable hash into a run descriptor (seed + optional date). */
+export function runFromHash(hash: string): { seed: number; date?: string } {
+  const parsed = parseHash(hash);
+  if (parsed) return parsed;
+  const d = dailySeed(new Date());
+  return { seed: d.seed, date: d.date };
+}

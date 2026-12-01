@@ -1,6 +1,6 @@
 // TideLens entry point: game loop, input, pause/restart, URL hash sync.
 
-import { dailySeed, parseHash, formatHash, formatDate } from './core/seed';
+import { dailySeed, parseHash, formatHash, runFromHash } from './core/seed';
 import { generateLevel, inGoal, inWall, type Level } from './core/level';
 import { makeBeam, stepBeam, type Beam, type Vec2 } from './core/ray';
 import { createScore, addDistance, addPrism, addCurrentTime, type ScoreState } from './core/score';
@@ -27,10 +27,7 @@ if (!canvas) throw new Error('Missing #game canvas');
 const renderer = new Renderer(canvas);
 
 function seedFromHash(): { seed: number; date?: string } {
-  const parsed = parseHash(window.location.hash);
-  if (parsed) return parsed;
-  const d = dailySeed(new Date());
-  return { seed: d.seed, date: d.date };
+  return runFromHash(window.location.hash);
 }
 
 function syncHash(seed: number, date?: string): void {
@@ -61,6 +58,15 @@ function makeGame(seed: number, date?: string): GameState {
 const initial = seedFromHash();
 let game = makeGame(initial.seed, initial.date);
 syncHash(game.seed, game.date);
+
+// React to shared-link navigation (e.g. pasting a new #seed=... hash).
+window.addEventListener('hashchange', () => {
+  const parsed = runFromHash(window.location.hash);
+  if (parsed.seed !== game.seed || parsed.date !== game.date) {
+    game = makeGame(parsed.seed, parsed.date);
+    syncHash(game.seed, game.date);
+  }
+});
 
 function restart(): void {
   game = makeGame(game.seed, game.date);
