@@ -67,18 +67,34 @@ import { checkBeam, FAIL_MESSAGES, levelSeed } from './src/core/fail';
 
 const { seed } = runFromHash(location.hash);          // or dailySeed(new Date()).seed
 const level = generateLevel(seed);
-const beam = makeBeam(1, level.spawn, { x: 1, y: 0 }, level.speed);
+let beams = [makeBeam(1, level.spawn, { x: 1, y: 0 }, level.speed)];
 const score = createScore();
 
 // per frame:
-const { beams, event, current } = stepBeam(beam, dt, level.prisms, level.currents);
-if (event) addPrism(score);
-if (current) addCurrentTime(score, dt);
-addDistance(score, beam.speed * dt);
-
-const check = checkBeam(beam.pos, level);
-if (check.status === 'won')  console.log(FAIL_MESSAGES.goal, totalScore(score));
-if (check.status === 'lost') console.log(FAIL_MESSAGES[check.reason!], totalScore(score));
+let frameDistance = 0;
+let anyCurrent = false;
+const nextBeams = [];
+for (const beam of beams) {
+  if (!beam.alive) continue;
+  const prev = { ...beam.pos };
+  const { beams: stepped, event, current } = stepBeam(beam, dt, level.prisms, level.currents);
+  // Count distance/current once per frame (from the first/primary beam),
+  // not once per split beam, to avoid double-counting after a splitter.
+  if (frameDistance === 0 && stepped.length) {
+    frameDistance = Math.hypot(stepped[0].pos.x - prev.x, stepped[0].pos.y - prev.y);
+  }
+  if (current) anyCurrent = true;
+  if (event) addPrism(score);                          // per prism event (per beam)
+  for (const nb of stepped) {
+    const check = checkBeam(nb.pos, level);
+    if (check.status === 'won')  console.log(FAIL_MESSAGES.goal, totalScore(score));
+    if (check.status === 'lost') console.log(FAIL_MESSAGES[check.reason!], totalScore(score));
+    nextBeams.push({ ...nb, alive: check.status !== 'lost' });
+  }
+}
+addDistance(score, frameDistance);
+if (anyCurrent) addCurrentTime(score, dt);
+beams = nextBeams;
 ```
 
 The host owns the canvas/DOM, input, and rendering; the core owns physics, level generation, scoring, and seed parsing.

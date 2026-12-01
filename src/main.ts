@@ -171,14 +171,21 @@ function update(dt: number): void {
   game.time += dt;
 
   const nextBeams: Beam[] = [];
+  let frameDistance = 0;
+  let anyCurrent = false;
+  let primaryCounted = false;
   for (const beam of game.beams) {
     if (!beam.alive) continue;
     let b = steerBeam(beam, dt);
     const prev = { ...b.pos };
     const { beams, event, current } = stepBeam(b, dt, game.level.prisms, game.level.currents);
-    const moved = Math.hypot(beams[0].pos.x - prev.x, beams[0].pos.y - prev.y);
-    addDistance(game.score, moved);
-    if (current) addCurrentTime(game.score, dt);
+    // Distance and current-riding are counted once per frame (primary beam),
+    // not once per split beam, to avoid double-counting after a splitter.
+    if (!primaryCounted) {
+      frameDistance = Math.hypot(beams[0].pos.x - prev.x, beams[0].pos.y - prev.y);
+      primaryCounted = true;
+    }
+    if (current) anyCurrent = true;
     if (event) addPrism(game.score);
     for (const nb of beams) {
       const check = checkBeam(nb.pos, game.level);
@@ -193,6 +200,8 @@ function update(dt: number): void {
       nextBeams.push({ ...nb, alive });
     }
   }
+  addDistance(game.score, frameDistance);
+  if (anyCurrent) addCurrentTime(game.score, dt);
   game.beams = nextBeams;
 
   if (game.status === 'playing') {
