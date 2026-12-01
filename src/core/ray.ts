@@ -151,18 +151,42 @@ export function stepBeam(
   beam: Beam,
   dt: number,
   prisms: Prism[],
-): { beams: Beam[]; event: PrismEvent | null } {
+  currents: CurrentLike[] = [],
+): { beams: Beam[]; event: PrismEvent | null; current: CurrentLike | null } {
   const prev = { ...beam.pos };
-  const next = {
+  let next = {
     x: beam.pos.x + beam.dir.x * beam.speed * dt,
     y: beam.pos.y + beam.dir.y * beam.speed * dt,
   };
+  const zone = currentAt(next, currents);
+  if (zone) next = applyCurrent(next, zone, dt);
   const moved: Beam = { ...beam, pos: next, trail: [...beam.trail, next] };
   for (const prism of prisms) {
     if (inPrism(next, prism) && !beam.prismsHit.includes(prism.id)) {
       const ev = applyPrism(moved, prism, prev);
-      return { beams: ev.beams, event: ev };
+      return { beams: ev.beams, event: ev, current: zone };
     }
   }
-  return { beams: [moved], event: null };
+  return { beams: [moved], event: null, current: zone };
+}
+
+// --- Current-zone physics ---
+
+export interface CurrentLike {
+  id: string;
+  x: number; y: number; w: number; h: number;
+  dx: number; dy: number; // push px/s
+}
+
+/** Return the current zone containing pos, or null. */
+export function currentAt(pos: Vec2, currents: CurrentLike[]): CurrentLike | null {
+  for (const c of currents) {
+    if (Math.abs(pos.x - c.x) <= c.w / 2 && Math.abs(pos.y - c.y) <= c.h / 2) return c;
+  }
+  return null;
+}
+
+/** Apply current push to a beam position (returns new pos). */
+export function applyCurrent(pos: Vec2, zone: CurrentLike, dt: number): Vec2 {
+  return { x: pos.x + zone.dx * dt, y: pos.y + zone.dy * dt };
 }

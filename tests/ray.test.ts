@@ -111,3 +111,35 @@ describe('stepBeam', () => {
     expect(event).toBeNull();
   });
 });
+
+describe('current-zone physics', () => {
+  it('currentAt detects containment', async () => {
+    const { currentAt } = await import('../src/core/ray');
+    const zone = { id: 'c1', x: 100, y: 0, w: 40, h: 40, dx: 50, dy: 0 };
+    expect(currentAt({ x: 100, y: 0 }, [zone])?.id).toBe('c1');
+    expect(currentAt({ x: 200, y: 0 }, [zone])).toBeNull();
+  });
+  it('applyCurrent pushes position', async () => {
+    const { applyCurrent } = await import('../src/core/ray');
+    const zone = { id: 'c1', x: 0, y: 0, w: 10, h: 10, dx: 100, dy: -50 };
+    const p = applyCurrent({ x: 0, y: 0 }, zone, 0.5);
+    expect(p.x).toBeCloseTo(50);
+    expect(p.y).toBeCloseTo(-25);
+  });
+  it('stepBeam applies current and reports zone', async () => {
+    const { stepBeam, makeBeam } = await import('../src/core/ray');
+    const zone = { id: 'c1', x: 100, y: 0, w: 60, h: 60, dx: 100, dy: 0 };
+    const b = makeBeam(1, { x: 90, y: 0 }, { x: 1, y: 0 }, 100);
+    const r = stepBeam(b, 0.1, [], [zone]);
+    // dir move: 10px, current push: 10px => x=110
+    expect(r.beams[0].pos.x).toBeCloseTo(110);
+    expect(r.current?.id).toBe('c1');
+  });
+  it('stepBeam without currents behaves as before', async () => {
+    const { stepBeam, makeBeam } = await import('../src/core/ray');
+    const b = makeBeam(1, { x: 0, y: 0 }, { x: 1, y: 0 }, 100);
+    const r = stepBeam(b, 0.1, []);
+    expect(r.beams[0].pos.x).toBeCloseTo(10);
+    expect(r.current).toBeNull();
+  });
+});
