@@ -1,8 +1,29 @@
 # TideLens
 
-A browser runner where a beam of light travels through water-filled prisms and currents, bending, splitting, and refracting as it flows toward the goal.
+A browser runner where a beam of light travels through water-filled prisms and currents — bending, splitting, and refracting as it flows toward the goal.
 
-## How to run
+## Why TideLens?
+
+| | Generic endless runners | Static optics visualizations | TideLens |
+|---|---|---|---|
+| Core mechanic | Fixed-lane, obstacle-only | Static picture | Light + water physics |
+| Game loop | Yes | No | Yes |
+| Optics variety | None | Refraction only | Refraction, reflection, lens focus, splitter |
+| Currents | None | None | Push the beam mid-flight |
+| Daily replayability | Rare | No | Seeded daily levels, shareable via URL hash |
+
+## Features
+
+- Light-ray player with physics-driven bending through water-filled prisms (refraction, reflection, lens focus, splitter)
+- Current zones that push the beam sideways/downstream, changing its path mid-flight
+- Seeded daily levels (`#seed=YYYY-MM-DD`) with increasing speed and prism density, shareable via URL hash
+- Scoring: distance + prisms cleared with streak scaling, plus a current-riding bonus
+- Fail states: beam hits a wall, dead-end, or escapes current bounds — instant restart
+- Keyboard (arrows/WASD) + touch swipe controls, pause/restart, lightweight HUD
+- Framework-free core (ray sim, level gen, scoring, seed parsing) with Vitest unit tests
+- Canvas 2D renderer with beam trail, water shimmer, and prism glow
+
+## Install and run
 
 Requires Node.js (v20+) and npm.
 
@@ -10,25 +31,21 @@ Requires Node.js (v20+) and npm.
 npm install
 npm run dev      # start the dev server (Vite)
 npm run build    # type-check + production build into dist/
-npm test         # run the Vitest suite (includes a headless canvas renderer smoke test)
+npm test         # run the Vitest suite (unit + e2e + headless renderer smoke test)
 ```
 
 Open the printed local URL (usually http://localhost:5173).
 
 ## How to play
 
-- The beam of light travels left → right through a water-filled level.
+- The beam travels left → right through a water-filled level.
 - **Steer** with Arrow keys / WASD (diagonals allowed) or **swipe** on touch.
 - **Pause** with `P` / `Esc` / `Space` (or tap on touch). **Restart** with `R`.
 - **Enter** advances to the next level after clearing one.
-- Light bends through prisms:
-  - **Refract** — bends the beam by a fixed angle.
-  - **Reflect** — mirrors the beam off the entry face.
-  - **Lens** — focuses the beam toward a focal point.
-  - **Splitter** — splits the beam into two.
-- **Current zones** push the beam sideways/downstream, changing its path mid-flight. Riding currents earns bonus points.
+- Light bends through prisms: **Refract** (fixed-angle bend), **Reflect** (mirror off the entry face), **Lens** (focus toward a focal point), **Splitter** (splits into two beams).
+- **Current zones** push the beam sideways/downstream — riding them earns bonus points.
 - **Fail states:** hitting a wall, escaping the level bounds, or passing the goal line without entering it. Instant restart with `R`.
-- **Goal:** reach the pulsing goal zone. Each cleared level advances the seed deterministically (`levelSeed(seed, levelIndex)`).
+- **Goal:** reach the pulsing goal zone. Each cleared level advances the seed deterministically.
 
 ### Daily seeds & sharing
 
@@ -51,7 +68,7 @@ src/core/      DOM-free, framework-free engine (no browser APIs)
   fail.ts      fail-state classification and level progression
 src/render/    Canvas 2D renderer (DOM-dependent)
 src/main.ts    game loop, input, URL-hash sync
-tests/         Vitest unit tests
+tests/         Vitest unit, e2e, and renderer smoke tests
 ```
 
 ## Wrapping the core as a plugin
